@@ -74,3 +74,4 @@ macOS authorization helper: [`scripts/spotify.sh`](scripts/spotify.sh).
 <!-- coolify preview test 1796887441 -->
 <!-- preview test 2 1796887680 -->
 <!-- preview test 3 1796888713 -->
+<!-- preview test 4 1796888852 -->
