@@ -1,0 +1,13 @@
+name: Preview image
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    uses: vahor-labs/actions/.github/workflows/deploy.yml@e7e3f82440fd334330b061a405f786e8401e5039
