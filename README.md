@@ -71,3 +71,5 @@ macOS authorization helper: [`scripts/spotify.sh`](scripts/spotify.sh).
 ## License
 
 [MIT](LICENSE).
+
+<!-- Temporary preview lifecycle check, first revision. -->
