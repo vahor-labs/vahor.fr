@@ -18,6 +18,6 @@ permissions:
 jobs:
   untagged:
     name: Delete untagged versions
-    uses: vahor-labs/actions/.github/workflows/image-cleanup.yml@1ca2b43bef3c07878e031a9b3e198d6b47f11d28 # main
+    uses: vahor-labs/actions/.github/workflows/image-cleanup.yml@4884b0569df0a223da04c047ed1cc98a6c2d7afd # main
     with:
       older_than_hours: ${{ github.event.inputs.older_than_hours || '24' }}

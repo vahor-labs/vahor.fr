@@ -13,4 +13,4 @@ permissions:
 jobs:
   image:
     name: Build main image
-    uses: vahor-labs/actions/.github/workflows/main-build.yml@1ca2b43bef3c07878e031a9b3e198d6b47f11d28 # main
+    uses: vahor-labs/actions/.github/workflows/main-build.yml@4884b0569df0a223da04c047ed1cc98a6c2d7afd # main
