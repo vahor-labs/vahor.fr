@@ -43,7 +43,7 @@
 		"rehype-slug": "^6.0.0",
 		"remark-directive": "^4.0.0",
 		"remark-gfm": "^4.0.1",
-		"satori": "^0.65.0",
+		"satori": "^0.66.0",
 		"sharp": "^0.35.5",
 		"shiki": "^4.5.0",
 		"tailwindcss-animate": "^1.0.7",
