@@ -3,7 +3,7 @@ const {
 	src,
 	title,
 	muted = true,
-	autoplay = true,
+	autoplay = false,
 	controls = false,
 	loop = false,
 	preload = "none",
@@ -20,12 +20,28 @@ const {
 	<video
 		title={title}
 		src={src.replace(/^.*public\//, "/")}
-		controls={controls}
+		controls
+		data-play-in-view={autoplay || (loop && !controls) || undefined}
 		class="mx-auto rounded-md"
 		muted={muted}
-		autoplay={autoplay}
 		playsinline
 		loop={loop}
 		preload={preload}
 	/>
 </div>
+
+<script>
+	if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		const observer = new IntersectionObserver((entries) => {
+			for (const { target, isIntersecting } of entries) {
+				if (!isIntersecting || !(target instanceof HTMLVideoElement)) continue;
+				observer.unobserve(target);
+				// Native controls remain available if playback is blocked.
+				void target.play().catch(() => {});
+			}
+		});
+		for (const video of document.querySelectorAll("video[data-play-in-view]")) {
+			observer.observe(video);
+		}
+	}
+</script>
