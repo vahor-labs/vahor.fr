@@ -37,7 +37,7 @@ const date = (value: string) =>
 	}).format(new Date(value));
 ---
 
-<Layout>
+<Layout title={tag === "all" ? "Tous les articles" : `Articles · ${tag}`}>
 	<div class="container relative grid gap-4 pb-8 md:grid-cols-4 md:pb-16">
 		<nav
 			class="top-0 col-span-4 flex min-w-0 gap-2 overflow-x-auto md:sticky md:col-span-1 md:h-max md:flex-col md:overflow-visible"
