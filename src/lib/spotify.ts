@@ -84,7 +84,7 @@ const apiSchema = z.object({
 	),
 });
 
-export async function getSpotifyTopTrack() {
+async function fetchTopTrack() {
 	try {
 		const request = async (refresh = false) =>
 			fetch(
@@ -116,4 +116,48 @@ export async function getSpotifyTopTrack() {
 		);
 		return null;
 	}
+}
+
+type Track = NonNullable<Awaited<ReturnType<typeof fetchTopTrack>>>;
+type CachedTrack = { track: Track; updatedAt: number };
+const trackKey = cacheKey("topTrack:v1");
+const freshFor = 30 * 60 * 1000;
+const keepFor = 24 * 60 * 60;
+let current: CachedTrack | undefined;
+let refreshing: Promise<Track | null> | undefined;
+let retryAt = 0;
+
+async function refreshTrack() {
+	const track = await fetchTopTrack();
+	if (!track) {
+		retryAt = Date.now() + 60_000;
+		return null;
+	}
+	current = { track, updatedAt: Date.now() };
+	try {
+		await kv?.set(trackKey, current, { ex: keepFor });
+	} catch {
+		console.warn("Could not persist the Spotify track");
+	}
+	return track;
+}
+
+export async function getSpotifyTopTrack() {
+	if (!kv || !env.SPOTIFY_CLIENT_ID || !env.SPOTIFY_CLIENT_SECRET) return null;
+	if (!current) {
+		try {
+			const cached = await kv.get<CachedTrack>(trackKey);
+			if (cached) current = cached;
+		} catch {
+			console.warn("Could not read the Spotify track");
+		}
+	}
+	const now = Date.now();
+	if (current && now - current.updatedAt >= keepFor * 1000) current = undefined;
+	if (current && now - current.updatedAt < freshFor) return current.track;
+	if (now < retryAt) return current?.track ?? null;
+	refreshing ??= refreshTrack().finally(() => {
+		refreshing = undefined;
+	});
+	return current?.track ?? refreshing;
 }
