@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import CopyMailBadge from "../components/CopyMailBadge.astro";
 import UrlBadge from "../components/UrlBadge.astro";
 import Layout from "../layouts/Layout.astro";
+import { GITHUB_PROFILE, TWITTER_PROFILE } from "../lib/constants";
 import { profilePage } from "../lib/jsonld";
 import { getSpotifyTopTrack } from "../lib/spotify";
 
@@ -121,7 +122,7 @@ const track = await getSpotifyTopTrack();
 			<p>
 				Vous pouvez me retrouver sur{" "}
 				<UrlBadge
-					url="https://github.com/vahor"
+					url={GITHUB_PROFILE}
 					title="GitHub"
 					favicon="/icons/github-mark.svg"
 					darkFavicon="/icons/github-mark-white.svg"
@@ -134,7 +135,7 @@ const track = await getSpotifyTopTrack();
 				/>
 				,{" "}
 				<UrlBadge
-					url="https://twitter.com/vahor_"
+					url={TWITTER_PROFILE}
 					title="Twitter"
 					alt="Twitter icon"
 					favicon="/icons/twitter.svg"
