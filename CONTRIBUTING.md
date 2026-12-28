@@ -6,7 +6,7 @@ issue to agree on the scope before starting.
 ## Local development
 
 Fork and clone this repository, then create a branch for your change. Use
-Node.js 26 and Bun:
+Node.js 26 and Bun 1.5 or later.
 
 ```sh
 bun install --frozen-lockfile
@@ -15,6 +15,16 @@ bun dev
 
 Local builds do not require secrets. Optional integrations may be unavailable;
 do not add credentials or put secrets in `PUBLIC_` variables.
+
+## Video previews
+
+`bun run build` checks each MP4 in `public/` against its saved content hash.
+Only new or changed videos need FFmpeg. The Docker builder installs it when
+needed. For local video changes, install FFmpeg and run `bun run generate:posters`
+to refresh previews without a full build.
+
+Commit `src/assets/video-posters.json` with video changes so fresh checkouts
+and CI can reuse the previews.
 
 ## Checks
 

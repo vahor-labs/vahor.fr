@@ -8,9 +8,10 @@
 		"node": "26.x"
 	},
 	"scripts": {
+		"generate:posters": "bun scripts/generate-video-posters.ts",
 		"dev": "astro dev --host",
 		"start": "astro preview --host --ignore-lock",
-		"build": "astro build",
+		"build": "bun run generate:posters && astro build",
 		"format": "bunx @biomejs/biome check ./ --write",
 		"format:check": "bunx @biomejs/biome format ./",
 		"lint": "bunx @biomejs/biome lint ./ --write",
@@ -56,6 +57,7 @@
 		"@tailwindcss/vite": "^4.3.3",
 		"@terrastruct/d2": "0.1.23",
 		"@total-typescript/ts-reset": "^0.6.1",
+		"@types/bun": "^1.5.0",
 		"@types/jsdom": "^30.0.0",
 		"@types/node": "^26.6.6",
 		"@vahor/llms-txt": "^0.2.0",

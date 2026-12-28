@@ -1,29 +1,36 @@
 ---
+import posters from "@/assets/video-posters.json";
+
 const {
 	src,
 	title,
 	muted = true,
-	autoplay = true,
+	autoplay = false,
 	controls = false,
 	loop = false,
 	preload = "none",
 	large = false,
 } = Astro.props;
+
+const url = src.replace(/^.*public\//, "/");
+const preview = posters[url as keyof typeof posters]?.preview;
 ---
 
 <div
 	class:list={[
-		"translate-z-0 mt-6 aspect-video rounded-md",
+		"translate-z-0 mt-6 rounded-md",
 		large && "larger-content",
 	]}
 >
 	<video
 		title={title}
-		src={src.replace(/^.*public\//, "/")}
-		controls={controls}
-		class="mx-auto rounded-md"
+		src={url}
+		{...preview}
+		style={{ aspectRatio: preview && `${preview.width} / ${preview.height}` }}
+		controls
+		data-play-in-view={autoplay || (loop && !controls) || undefined}
+		class="block h-auto w-full rounded-md"
 		muted={muted}
-		autoplay={autoplay}
 		playsinline
 		loop={loop}
 		preload={preload}
