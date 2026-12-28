@@ -6,7 +6,7 @@ issue to agree on the scope before starting.
 ## Local development
 
 Fork and clone this repository, then create a branch for your change. Use
-Node.js 26, Bun 1.5 or later, and FFmpeg.
+Node.js 26 and Bun 1.5 or later.
 
 ```sh
 bun install --frozen-lockfile
@@ -18,12 +18,13 @@ do not add credentials or put secrets in `PUBLIC_` variables.
 
 ## Video previews
 
-The build, dev server and type checker generate video previews on startup.
-FFmpeg extracts the first frame of each MP4 in `public/` and `Bun.Image`
-creates a small WebP. Git ignores the generated manifest.
+`bun run build` checks each MP4 in `public/` against its saved content hash.
+Only new or changed videos need FFmpeg. The Docker builder installs it when
+needed. For local video changes, install FFmpeg and run `bun run generate:posters`
+to refresh previews without a full build.
 
-If you change a video while the dev server is running, run
-`bun run generate:posters` to refresh the previews.
+Commit `src/assets/video-posters.json` with video changes so fresh checkouts
+and CI can reuse the previews.
 
 ## Checks
 

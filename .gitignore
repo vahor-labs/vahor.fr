@@ -19,7 +19,6 @@
 /build
 /dist/
 /.astro/
-/src/assets/video-posters.json
 
 # misc
 .DS_Store

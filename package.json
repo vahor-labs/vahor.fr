@@ -9,13 +9,13 @@
 	},
 	"scripts": {
 		"generate:posters": "bun scripts/generate-video-posters.ts",
-		"dev": "bun run generate:posters && astro dev --host",
+		"dev": "astro dev --host",
 		"start": "astro preview --host --ignore-lock",
 		"build": "bun run generate:posters && astro build",
 		"format": "bunx @biomejs/biome check ./ --write",
 		"format:check": "bunx @biomejs/biome format ./",
 		"lint": "bunx @biomejs/biome lint ./ --write",
-		"typecheck": "bun run generate:posters && astro check",
+		"typecheck": "astro check",
 		"prepare": "husky"
 	},
 	"lint-staged": {

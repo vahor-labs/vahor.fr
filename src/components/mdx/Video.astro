@@ -13,7 +13,7 @@ const {
 } = Astro.props;
 
 const url = src.replace(/^.*public\//, "/");
-const preview = posters[url as keyof typeof posters];
+const preview = posters[url as keyof typeof posters]?.preview;
 ---
 
 <div

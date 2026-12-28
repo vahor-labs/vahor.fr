@@ -6,7 +6,6 @@
 !tsconfig.json
 !src/
 !src/**
-src/assets/video-posters.json
 !content/
 !content/**
 !public/
