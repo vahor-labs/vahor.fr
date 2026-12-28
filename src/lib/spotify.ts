@@ -2,30 +2,21 @@ import { z } from "zod";
 import { env } from "@/env";
 import { kv } from "@/lib/redis";
 
-const cacheKey = (key: string) => `spotify:${key}`;
-const cacheKeyAccessToken = cacheKey("accessToken");
-const cacheKeyRefreshToken = cacheKey("refreshToken");
-
-const getCachedAccessToken = async () => {
-	const cachedToken = await kv?.get<string>(cacheKeyAccessToken);
-	if (cachedToken) {
-		return cachedToken;
-	}
-	return null;
-};
+const accessTokenKey = "spotify:accessToken";
+const refreshTokenKey = "spotify:refreshToken";
+const trackKey = "spotify:topTrack:v1";
 
 async function getSpotifyAccessToken(refresh = false) {
 	if (!kv || !env.SPOTIFY_CLIENT_ID || !env.SPOTIFY_CLIENT_SECRET) {
 		throw new Error("Spotify integration is not configured");
 	}
-	const cachedToken = await getCachedAccessToken();
-	if (cachedToken && !refresh) {
-		return cachedToken;
+	if (!refresh) {
+		const token = await kv.get<string>(accessTokenKey);
+		if (token) return token;
 	}
 
-	const refreshToken = await kv.get<string>(cacheKeyRefreshToken);
+	const refreshToken = await kv.get<string>(refreshTokenKey);
 	if (!refreshToken) {
-		console.error("Spotify refresh token not found");
 		throw new Error("Spotify refresh token not found");
 	}
 
@@ -44,11 +35,7 @@ async function getSpotifyAccessToken(refresh = false) {
 	});
 
 	if (!response.ok) {
-		console.error(
-			"Failed to refresh Spotify access token",
-			await response.text(),
-		);
-		throw new Error("Failed to refresh Spotify access token");
+		throw new Error(`Spotify token refresh failed (${response.status})`);
 	}
 
 	const data = z
@@ -59,13 +46,10 @@ async function getSpotifyAccessToken(refresh = false) {
 		})
 		.parse(await response.json());
 	const { access_token, expires_in, refresh_token: newRefreshToken } = data;
-	await kv.set(cacheKeyAccessToken, access_token, { ex: expires_in });
+	await kv.set(accessTokenKey, access_token, { ex: expires_in });
 	if (newRefreshToken) {
-		await kv.set(cacheKeyRefreshToken, newRefreshToken);
-		console.log("Spotify refresh token updated");
+		await kv.set(refreshTokenKey, newRefreshToken);
 	}
-
-	console.log("Spotify access token refreshed");
 
 	return access_token;
 }
@@ -133,10 +117,10 @@ async function fetchTopTrack() {
 
 type Track = NonNullable<Awaited<ReturnType<typeof fetchTopTrack>>>;
 type CachedTrack = { track: Track; updatedAt: number };
-const trackKey = cacheKey("topTrack:v1");
 const freshFor = 30 * 60 * 1000;
 const keepFor = 24 * 60 * 60;
 let current: CachedTrack | undefined;
+let restoring: Promise<CachedTrack | null> | undefined;
 let refreshing: Promise<Track | null> | undefined;
 let retryAt = 0;
 
@@ -157,13 +141,17 @@ async function refreshTrack() {
 
 export async function getSpotifyTopTrack() {
 	if (!kv || !env.SPOTIFY_CLIENT_ID || !env.SPOTIFY_CLIENT_SECRET) return null;
-	if (!current) {
-		try {
-			const cached = await kv.get<CachedTrack>(trackKey);
-			if (cached) current = cached;
-		} catch {
-			console.warn("Could not read the Spotify track");
-		}
+	if (!current && !refreshing && Date.now() >= retryAt) {
+		restoring ??= kv
+			.get<CachedTrack>(trackKey)
+			.catch(() => {
+				console.warn("Could not read the Spotify track");
+				return null;
+			})
+			.finally(() => {
+				restoring = undefined;
+			});
+		current = (await restoring) ?? undefined;
 	}
 	const now = Date.now();
 	if (current && now - current.updatedAt >= keepFor * 1000) current = undefined;
