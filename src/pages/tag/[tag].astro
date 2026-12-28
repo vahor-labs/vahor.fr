@@ -16,8 +16,18 @@ export async function getStaticPaths() {
 	}));
 }
 const { tag, posts, allTags } = Astro.props;
-const isUnfinished = (post: (typeof posts)[number]) =>
-	post.body.raw.includes("<Wip");
+const unfinished = new Set(
+	posts.filter((post) => post.body.raw.includes("<Wip")).map((post) => post.id),
+);
+const statuses = [
+	{ value: "all", label: "Tous", count: posts.length },
+	{
+		value: "complete",
+		label: "Terminés",
+		count: posts.length - unfinished.size,
+	},
+	{ value: "unfinished", label: "En cours", count: unfinished.size },
+];
 const date = (value: string) =>
 	new Intl.DateTimeFormat("fr-FR", {
 		day: "numeric",
@@ -48,35 +58,48 @@ const date = (value: string) =>
 			))}
 		</nav>
 		<hr class="col-span-4 md:hidden" />
-		<main class="col-span-4 px-4 md:col-span-3 md:px-0">
-			<style>
-				main:has(#hide-unfinished:checked) li:has([data-unfinished]),
-				main:not(:has(#hide-unfinished:checked)) .empty {
-					display: none;
-				}
-			</style>
+		<main class="col-span-4 flex flex-wrap content-start items-center justify-between gap-4 px-4 md:col-span-3 md:px-0 [&>h1]:mb-0">
 			<h1 class="font-semibold text-3xl text-black capitalize dark:text-white">
 				{tag}
 			</h1>
-			{posts.some(isUnfinished) && (
-				<label class="mt-4 flex cursor-pointer items-center gap-2 text-sm">
-					<input type="checkbox" id="hide-unfinished" />
-					Masquer les articles en cours
-				</label>
+			{unfinished.size > 0 && unfinished.size < posts.length && (
+				<fieldset class="flex min-w-0 flex-auto flex-wrap rounded-xl bg-accent p-1 sm:flex-none">
+					<legend class="sr-only">Filtrer les articles par état de rédaction</legend>
+					{statuses.map(({ value, label, count }) => (
+						<label class="relative flex min-h-9 flex-auto cursor-pointer items-center justify-center gap-1 rounded-lg px-1 text-xs font-medium whitespace-nowrap hover:text-accent-foreground has-checked:bg-background has-checked:text-accent-foreground has-checked:shadow-sm has-focus-visible:outline-2 sm:gap-2 sm:px-3 sm:text-sm">
+							<input
+								type="radio"
+								name="status"
+								value={value}
+								checked={value === "all"}
+								class="sr-only outline-hidden"
+							/>
+							{label}
+							<span class="text-xs tabular-nums text-foreground/75">{count}</span>
+						</label>
+					))}
+				</fieldset>
 			)}
-			<ul class="mt-8 flex flex-col">
+			<ul class="w-full">
 				{posts.map((post) => (
-					<li class="list-none border-b px-0 py-4 first:pt-0 last:border-none">
+					<li
+						data-unfinished={unfinished.has(post.id) || undefined}
+						class="list-none border-b py-4 last:border-none"
+					>
 						<div class="flex flex-col justify-between gap-2 sm:flex-row">
 							<div>
 								<a
 									href={post.url}
 									class="hover:text-black dark:hover:text-white"
 								>
-									<h2 class="my-0">{post.title}
-									{isUnfinished(post) && (
-										<span data-unfinished class="ml-2 inline-block rounded-md bg-accent px-2 py-1 align-middle font-normal text-xs">En cours</span>
-									)}
+									<h2 class="my-0">
+										{post.title}
+										{unfinished.has(post.id) && (
+											<span class="ml-2 inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2 py-0.5 align-middle font-medium text-amber-800 text-xs whitespace-nowrap dark:text-amber-300">
+												<span class="size-1.5 rounded-full bg-amber-500"></span>
+												En cours
+											</span>
+										)}
 									</h2>
 								</a>
 								<p class="text-muted-foreground text-sm">{post.description}</p>
@@ -91,12 +114,16 @@ const date = (value: string) =>
 					</li>
 				))}
 			</ul>
-			{posts.every(isUnfinished) && (
-				<p class="empty mt-4">Tous les articles de cette catégorie sont en cours de rédaction.</p>
-			)}
 		</main>
 	</div>
 </Layout>
+
+<style>
+	fieldset:has([value="complete"]:checked) + ul > [data-unfinished],
+	fieldset:has([value="unfinished"]:checked) + ul > :not([data-unfinished]) {
+		display: none;
+	}
+</style>
 
 <script>
 	const filters = document.querySelector<HTMLElement>('nav[aria-label="Tags"]');
