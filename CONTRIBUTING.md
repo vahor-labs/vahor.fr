@@ -16,6 +16,13 @@ bun dev
 Local builds do not require secrets. Optional integrations may be unavailable;
 do not add credentials or put secrets in `PUBLIC_` variables.
 
+## Video previews
+
+After adding or replacing an MP4 in `public/`, run
+`bun scripts/generate-video-posters.ts` with FFmpeg installed. Commit the updated
+`src/assets/video-posters.json` so builds can use the dimensions and blurred
+first frames without running FFmpeg.
+
 ## Checks
 
 Run from the repository root:
