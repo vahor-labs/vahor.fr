@@ -28,7 +28,7 @@ const date = (value: string) =>
 <Layout>
 	<div class="container relative grid gap-4 pb-8 md:grid-cols-4 md:pb-16">
 		<nav
-			class="top-0 col-span-4 flex max-h-64 flex-col gap-2 overflow-y-auto md:sticky md:col-span-1 md:h-max md:max-h-none"
+			class="top-0 col-span-4 flex min-w-0 gap-2 overflow-x-auto md:sticky md:col-span-1 md:h-max md:flex-col md:overflow-visible"
 			aria-label="Tags"
 		>
 			{allTags.map((item) => (
@@ -37,8 +37,8 @@ const date = (value: string) =>
 					aria-current={item === tag ? "page" : undefined}
 					aria-disabled={item === tag ? "true" : undefined}
 					class:list={[
-						"inline-flex h-10 w-full items-center justify-start rounded-md px-4 py-2 text-sm font-medium capitalize hover:bg-accent md:w-max",
-						item === tag && "pointer-events-none opacity-50",
+						"inline-flex h-10 shrink-0 items-center justify-start rounded-md px-4 py-2 text-sm font-medium capitalize hover:bg-accent md:w-max",
+						item === tag && "pointer-events-none bg-accent font-semibold",
 					]}
 				>
 					{item}
@@ -76,3 +76,11 @@ const date = (value: string) =>
 		</main>
 	</div>
 </Layout>
+
+<script>
+	const filters = document.querySelector<HTMLElement>('nav[aria-label="Tags"]');
+	const active = filters?.querySelector<HTMLElement>("[aria-current]");
+	if (filters && active && filters.scrollWidth > filters.clientWidth) {
+		filters.scrollLeft = active.offsetLeft - filters.clientWidth / 2 + active.offsetWidth / 2;
+	}
+</script>
