@@ -79,12 +79,34 @@ document.addEventListener("click", async (event) => {
 	}, 2000);
 });
 
+function onFirstVisible(
+	element: Element,
+	run: () => void,
+	options?: IntersectionObserverInit,
+) {
+	const observer = new IntersectionObserver((entries) => {
+		if (!entries.some((entry) => entry.isIntersecting)) return;
+		observer.disconnect();
+		run();
+	}, options);
+	observer.observe(element);
+}
+
+if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+	const previews = document.querySelectorAll<HTMLVideoElement>(
+		"video[data-play-in-view]",
+	);
+	for (const video of previews) {
+		// Native controls remain available if playback is blocked.
+		onFirstVisible(video, () => video.play().catch(() => {}));
+	}
+}
+
 const comments = document.querySelector<HTMLElement>("#comments");
 if (comments) {
-	const observer = new IntersectionObserver(
-		(entries) => {
-			if (!entries.some((entry) => entry.isIntersecting)) return;
-			observer.disconnect();
+	onFirstVisible(
+		comments,
+		() => {
 			const script = document.createElement("script");
 			script.src = "https://giscus.app/client.js";
 			script.async = true;
@@ -109,5 +131,4 @@ if (comments) {
 		},
 		{ rootMargin: "200px" },
 	);
-	observer.observe(comments);
 }

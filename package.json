@@ -8,13 +8,14 @@
 		"node": "26.x"
 	},
 	"scripts": {
-		"dev": "astro dev --host",
+		"generate:posters": "bun scripts/generate-video-posters.ts",
+		"dev": "bun run generate:posters && astro dev --host",
 		"start": "astro preview --host --ignore-lock",
-		"build": "astro build",
+		"build": "bun run generate:posters && astro build",
 		"format": "bunx @biomejs/biome check ./ --write",
 		"format:check": "bunx @biomejs/biome format ./",
 		"lint": "bunx @biomejs/biome lint ./ --write",
-		"typecheck": "astro check",
+		"typecheck": "bun run generate:posters && astro check",
 		"prepare": "husky"
 	},
 	"lint-staged": {

@@ -6,7 +6,7 @@ issue to agree on the scope before starting.
 ## Local development
 
 Fork and clone this repository, then create a branch for your change. Use
-Node.js 26 and Bun:
+Node.js 26, Bun 1.5 or later, and FFmpeg.
 
 ```sh
 bun install --frozen-lockfile
@@ -18,11 +18,12 @@ do not add credentials or put secrets in `PUBLIC_` variables.
 
 ## Video previews
 
-After adding or replacing an MP4 in `public/`, run
-`bun scripts/generate-video-posters.ts` with Bun 1.5 or later and FFmpeg installed.
-FFmpeg extracts the first frame and `Bun.Image` creates a small WebP preview.
-Commit the updated `src/assets/video-posters.json` so builds can use the
-dimensions and previews without running FFmpeg.
+The build, dev server and type checker generate video previews on startup.
+FFmpeg extracts the first frame of each MP4 in `public/` and `Bun.Image`
+creates a small WebP. Git ignores the generated manifest.
+
+If you change a video while the dev server is running, run
+`bun run generate:posters` to refresh the previews.
 
 ## Checks
 

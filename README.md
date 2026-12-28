@@ -15,7 +15,7 @@ My portfolio and writing, built with Astro.
 
 ## Quick start
 
-Use Node 26 and Bun:
+Use Node 26, Bun 1.5 or later, and FFmpeg.
 
 ```sh
 bun install --frozen-lockfile
