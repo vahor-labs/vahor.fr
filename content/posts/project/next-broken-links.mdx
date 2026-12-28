@@ -1,6 +1,6 @@
 ---
 title: Next Broken Links
-description: Une CLI qui détecte les liens invalides sur un site Next.js.
+description: Une cli qui détecte les liens invalides sur un site Next.js.
 datePublished: 2025-04-13
 ---
 
@@ -28,9 +28,9 @@ Par exemple `hello/page.tsx` va ajouter le typage pour `/hello`  mais si on util
 # Comment ça marche?
 
 Pour fonctionner il faut que le projet soit construit avec `next build`.\
-Cette CLI va simplement extraire les liens de chaque page présente dans le dossier `.next` <small>(ou `out` si vous utilisez `next export`)</small>. Elle les compare ensuite à la liste des pages trouvées.
+Cette cli va simplement extraire les liens de chaque page présente dans le dossier `.next` <small>(ou `out` si vous utilisez `next export`)</small>. Elle les compare ensuite à la liste des pages trouvées.
 
-Mettre à jour les liens automatiquement n’est pas faisable : la CLI n’a pas l’information de ce qui doit remplacer l’URL incorrecte.  
+Mettre à jour les liens automatiquement n’est pas faisable : la cli n’a pas l’information de ce qui doit remplacer l’URL incorrecte.\
 Mais ce qui est déjà suffisant, c’est d’avoir une liste de liens invalides. Puis de faire un `sed` pour les remplacer.
 
 ```bash
@@ -65,6 +65,6 @@ Y’a plus qu’à corriger les liens avec un 🪄 `find . -name "*.tsx" -exec s
 Faire ce script n’a pas pris beaucoup de temps, et je vais pouvoir le réutiliser pour n’importe quel autre projet.
 Voire même l’ajouter comme check dans une CI pour m’assurer que les nouvelles pages restent à jour.
 
-Aussi, je ne me limite pas aux liens internes : la CLI regarde aussi le sitemap, ainsi que les liens vers les images ou autres assets.
+Aussi, je ne me limite pas aux liens internes : la cli regarde aussi le sitemap, ainsi que les liens vers les images ou autres assets.
 
 Pour tester, j'ai ajouté cet outil sur [vahor.fr](https://vahor.fr) et il a trouvé 3 liens invalides dans mon sitemap 😅. Comme quoi cet outil sera utile.
