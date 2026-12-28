@@ -9,30 +9,22 @@ const {
 	controls = false,
 	loop = false,
 	preload = "none",
-	large = false,
 } = Astro.props;
 
 const url = src.replace(/^.*public\//, "/");
 const preview = posters[url as keyof typeof posters]?.preview;
 ---
 
-<div
-	class:list={[
-		"translate-z-0 mt-6 rounded-md",
-		large && "larger-content",
-	]}
->
-	<video
-		title={title}
-		src={url}
-		{...preview}
-		style={{ aspectRatio: preview && `${preview.width} / ${preview.height}` }}
-		controls
-		data-play-in-view={autoplay || (loop && !controls) || undefined}
-		class="block h-auto w-full rounded-md"
-		muted={muted}
-		playsinline
-		loop={loop}
-		preload={preload}
-	/>
-</div>
+<video
+	title={title}
+	src={url}
+	{...preview}
+	style={{ aspectRatio: preview && `${preview.width} / ${preview.height}` }}
+	controls
+	data-play-in-view={autoplay || (loop && !controls) || undefined}
+	class="mt-6 block h-auto w-full translate-z-0 rounded-md"
+	muted={muted}
+	playsinline
+	loop={loop}
+	preload={preload}
+/>

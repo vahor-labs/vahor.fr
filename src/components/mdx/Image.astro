@@ -10,25 +10,25 @@ interface Props
 	width?: number;
 	height?: number;
 }
-const { src, alt, class: className, ...props } = Astro.props;
+const { src, alt, class: className, loading = "lazy", ...props } = Astro.props;
+const attributes = {
+	...props,
+	alt,
+	loading,
+	class: `mx-auto rounded-2xl border object-cover ${className ?? ""}`.trim(),
+};
 ---
 
 <figure class="my-6 text-center">
 	{typeof src === "string" ? (
 		<img
 			src={src.replace(/^(?:\.\.\/)*(?:public|src\/assets)\//, "/")}
-			alt={alt}
-			class:list={["mx-auto rounded-2xl border object-cover", className]}
-			loading="lazy"
-			{...props}
+			{...attributes}
 		/>
 	) : (
 		<Image
 			src={src}
-			alt={alt}
-			class:list={["mx-auto rounded-2xl border object-cover", className]}
-			loading="lazy"
-			{...props}
+			{...attributes}
 			width={props.width ?? src.width}
 			height={props.height ?? src.height}
 		/>
