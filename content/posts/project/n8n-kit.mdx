@@ -13,10 +13,10 @@ Il faut faire des copies, lorsqu'on a terminé, merger les JSONs, les diffs sont
 
 Lorsqu'on ajoute à ça le fait que le workflow contient des dizaines de nœuds, la page devient longue à charger, on ne s'y retrouve plus.
 
-Si on veut gérer un environnement de pré-production et un de production, les mises en prod sont toutes manuelles et il est très facile de faire une erreur.
+Si on veut gérer un environnement de préproduction et un de production, les mises en prod sont toutes manuelles et il est très facile de faire une erreur.
 
 
-À côté de ça on connaît des outils comme aws cdk, terraform, où on peut décrire les ressources et les gérer avec du code. Gérer les environnements est très simple, merger deux branches est aussi facile.
+À côté de ça on connaît des outils comme AWS CDK et Terraform, où on peut décrire les ressources et les gérer avec du code. Gérer les environnements est très simple, merger deux branches est aussi facile.
 
 Du coup j'ai cherché s'il existait un outil de ce type pour n8n, mais je n'ai rien trouvé. C'est pourquoi j'ai créé **n8n-kit**.
 
@@ -107,13 +107,13 @@ export interface HttpRequestV3NodeParameters {
 }
 ```
 
-Note: Chaque propriété a le bon type, bon nom mais aussi une description.
+Note: Chaque propriété a le bon type, le bon nom mais aussi une description.
 
 ### Pourquoi c'est cool
 
 Actuellement n8n contient **600+** nœuds, les ajouter manuellement et les mettre à jour en même temps qu'eux serait impossible.
 
-Mais aussi faire le clone, lancer le script et commiter manuellement c'est pas très pratique, donc cette partie est aussi automatisée par un [job schedulé sur GitHub Actions](https://github.com/Vahor/n8n-kit/blob/main/.github/workflows/automatic-n8n-update.yml).
+Mais aussi faire le clone, lancer le script et commiter manuellement c'est pas très pratique, donc cette partie est aussi automatisée par un [job planifié sur GitHub Actions](https://github.com/Vahor/n8n-kit/blob/main/.github/workflows/automatic-n8n-update.yml).
 
 Donc en soi, rien à faire, les nœuds sont automatiquement générés et ajoutés au repo. Plus qu'à valider les PRs automatiques et release.
 
@@ -122,7 +122,7 @@ Donc en soi, rien à faire, les nœuds sont automatiquement générés et ajout�
 
 - Un `--watch` est disponible pour déployer un workflow en temps réel
 - Sur n8n chaque nœud a une position dans le graphe, en utilisant [dagre](https://github.com/dagrejs/dagre) ces nœuds sont automatiquement placés.
-- Comparer un JSON depuis n8n est impossible, chaque nœud a une position, un id généré automatiquement et plein d'autres propriétés qui rendent un diff impossible à lire. La cli ajoute une commande `diff` qui fait le nettoyage nécessaire, trie les propriétés et ne montre que ce qui a réellement changé.
+- Comparer un JSON depuis n8n est impossible, chaque nœud a une position, un id généré automatiquement et plein d'autres propriétés qui rendent un diff impossible à lire. La CLI ajoute une commande `diff` qui fait le nettoyage nécessaire, trie les propriétés et ne montre que ce qui a réellement changé.
 
 # Installation
 
