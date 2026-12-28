@@ -1,46 +1,31 @@
-import { execFileSync } from "node:child_process";
-import { globSync, writeFileSync } from "node:fs";
-import { sep } from "node:path";
-import sharp from "sharp";
+import { $, Glob, Image, write } from "bun";
 
 async function makePoster(file: string) {
-	const frame = execFileSync(
-		"ffmpeg",
-		[
-			"-v",
-			"error",
-			"-i",
-			`public/${file}`,
-			"-frames:v",
-			"1",
-			"-f",
-			"image2pipe",
-			"-c:v",
-			"png",
-			"pipe:1",
-		],
-		{ maxBuffer: 32 * 1024 * 1024 },
-	);
-	const image = sharp(frame);
+	const frame =
+		await $`ffmpeg -v error -i ${file} -frames:v 1 -c:v png -f image2pipe pipe:1`.arrayBuffer();
+	const image = new Image(frame);
 	const { width, height } = await image.metadata();
-	const preview = await image
-		.resize(240, 240, { fit: "inside", withoutEnlargement: true })
-		.blur(1.6)
+	// A small bilinear preview keeps the interface recognizable when enlarged.
+	const poster = await image
+		.resize(80, 80, {
+			fit: "inside",
+			filter: "bilinear",
+			withoutEnlargement: true,
+		})
 		.webp({ quality: 75 })
-		.toBuffer();
+		.dataurl();
 
-	return {
-		width,
-		height,
-		poster: `data:image/webp;base64,${preview.toString("base64")}`,
-	};
+	return { width, height, poster };
 }
 
+const files = new Glob("**/*.mp4").scanSync({ cwd: "public" });
 const posters: Record<string, Awaited<ReturnType<typeof makePoster>>> = {};
-for (const file of globSync("**/*.mp4", { cwd: "public" }).sort()) {
-	posters[`/${file.split(sep).join("/")}`] = await makePoster(file);
+for (const file of [...files].sort()) {
+	posters[`/${file.replaceAll("\\", "/")}`] = await makePoster(
+		`public/${file}`,
+	);
 }
-writeFileSync(
+await write(
 	"src/assets/video-posters.json",
 	`${JSON.stringify(posters, null, "\t")}\n`,
 );

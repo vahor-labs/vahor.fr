@@ -19,9 +19,10 @@ do not add credentials or put secrets in `PUBLIC_` variables.
 ## Video previews
 
 After adding or replacing an MP4 in `public/`, run
-`bun scripts/generate-video-posters.ts` with FFmpeg installed. Commit the updated
-`src/assets/video-posters.json` so builds can use the dimensions and blurred
-first frames without running FFmpeg.
+`bun scripts/generate-video-posters.ts` with Bun 1.5 or later and FFmpeg installed.
+FFmpeg extracts the first frame and `Bun.Image` creates a small WebP preview.
+Commit the updated `src/assets/video-posters.json` so builds can use the
+dimensions and previews without running FFmpeg.
 
 ## Checks
 
