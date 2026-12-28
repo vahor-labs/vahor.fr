@@ -1,6 +1,6 @@
 ---
 title: typed-es
-description: Détecter les types de sorties de vos requêtes elasticsearch automatiquement.
+description: Détecter les types de sortie de vos requêtes Elasticsearch automatiquement.
 datePublished: 2025-08-01
 ---
 
@@ -11,7 +11,7 @@ tldr:
 ## Pourquoi cette librairie ?
 
 Actuellement avec la librairie node elasticsearch, lorsqu'on fait une requête search, on a des types de retour très minces.\
-Les `_source{:ts}` sont de type `unknown{:ts}`. Il n'y a aucune sécurité sur les champs ou non d'index.\
+Les `_source{:ts}` sont de type `unknown{:ts}`. Il n'y a aucune sécurité sur les champs ou le nom de l'index.\
 Le seul moyen d'ajouter quelques types est de tout déclarer manuellement.
 
 ```ts
@@ -21,7 +21,7 @@ const result = await client.search<
 >(query);
 ```
 
-Mais rien n'assure que les types sont correctes ni à jour par rapport à la requête..
+Mais rien n'assure que les types sont corrects ni à jour par rapport à la requête.
 
 
 ## La solution
@@ -65,9 +65,11 @@ const categories = result.aggregations.categories.buckets;  // Array<{ key: unkn
 
 ### Fonctionnalités
 
-#### Auto-completion
+<span id="auto-completion" />
 
-Comme les types sont automatiquement générés, ils sont aussi utilisés pour l'auto-complétion.
+#### Autocomplétion
+
+Comme les types sont automatiquement générés, ils sont aussi utilisés pour l'autocomplétion.
 
 ```typescript
 const query = typedEs(client, {
@@ -76,7 +78,7 @@ const query = typedEs(client, {
 });
 ```
 
-Note: Il est tout de même possible d'acceder à un champ qui n'existe pas directement dans la définition de l'index, exemple "name.keyword" sera accepté.
+Note: Il est tout de même possible d'accéder à un champ qui n'existe pas directement dans la définition de l'index, exemple "name.keyword" sera accepté.
 
 #### Types de sortie basés sur les champs demandés
 

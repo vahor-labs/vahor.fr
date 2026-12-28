@@ -1,15 +1,15 @@
 ---
-title: rss 
+title: RSS
 description: Comment générer un fichier rss.xml pour votre site.
 datePublished: 2025-04-18
 ---
 
-# Qu'est-ce que le rss ?
+# Qu'est-ce que le RSS ?
 
-Le rss est un fichier XML qui contient des informations sur vos articles, et est utilisé pour suivre les actualités d'un site.
+Un flux RSS est un fichier XML qui contient des informations sur vos articles et permet de suivre les actualités d'un site.
 
-Par exemple, sur ce site cela donne [rss.xml](https://vahor.fr/rss.xml).\
-N'importe qui peut s'abonner à ce flux, ainsi dès qu'un nouveau post est publié la personne n'aura qu'à actualiser son flux pour voir qu'il y a de nouveaux articles.
+Par exemple, sur ce site, cela donne [rss.xml](https://vahor.fr/rss.xml).\
+N'importe qui peut s'abonner à ce flux. Dès qu'un nouvel article est publié, il suffit d'actualiser le flux pour le voir.
 
 # Comment générer un fichier rss.xml ?
 
@@ -25,7 +25,7 @@ Voir la [documentation de `@astrojs/rss`](https://docs.astro.build/en/recipes/rs
 
 # Comment voir si ça marche ?
 
-Pour tester j'ai utilisé la cli [nom](https://github.com/guyfedwards/nom)
+Pour tester, j'ai utilisé la cli [nom](https://github.com/guyfedwards/nom).
 
 ```bash title="Comment utiliser nom ?"
 nom add https://vahor.fr/rss.xml
@@ -35,4 +35,4 @@ nom
 ![main page in nom tui](../../../src/assets/blog/rss/nom-menu.png)
 ![post in nom tui](../../../src/assets/blog/rss/nom-page.png)
 
-On se retrouve maintenant avec un [sitemap.xml](https://vahor.fr/sitemap.xml), un [llms.txt](https://vahor.fr/llms.txt) et un [rss.xml](https://vahor.fr/rss.xml), je pense que les 5 articles du site ont assez de visibilité 🤣
+On se retrouve maintenant avec un [sitemap.xml](https://vahor.fr/sitemap.xml), un [llms.txt](https://vahor.fr/llms.txt) et un [rss.xml](https://vahor.fr/rss.xml). Je pense que les 5 articles du site ont assez de visibilité 🤣
