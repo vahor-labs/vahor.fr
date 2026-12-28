@@ -56,29 +56,42 @@ const blocked = dashboard?.body
 	?.split("\n## ")[0];
 if (!blocked) process.exit(0);
 
-let updated = blocked;
-for (const pr of api("pulls?base=main&per_page=100")) {
+const openPRs = () =>
+	api("pulls?base=main&per_page=100").filter(
+		(pr) =>
+			pr.head.repo?.full_name === repo &&
+			bots.has(pr.user.login) &&
+			!pr.draft &&
+			!pr.labels.some((label) => label.name === "stop-updating"),
+	);
+const candidates = [];
+for (const pr of openPRs()) {
 	const { ref } = pr.head;
 	const box = `[ ] <!-- rebase-branch=${ref} -->`;
-	if (
-		!blocked.includes(box) ||
-		!ref.startsWith("renovate/") ||
-		pr.head.repo?.full_name !== repo ||
-		!bots.has(pr.user.login) ||
-		pr.draft ||
-		pr.labels.some((label) => label.name === "stop-updating")
-	)
-		continue;
-
+	if (!ref.startsWith("renovate/") || !blocked.includes(box)) continue;
 	if (!safeToRetry(pr)) {
 		console.log(`Skipping #${pr.number} with unverified changes`);
 		continue;
 	}
 	console.log(`Eligible for a Renovate rebase: #${pr.number}`);
-	updated = updated.replace(box, () => box.replace("[ ]", "[x]"));
+	candidates.push({ number: pr.number, ref, sha: pr.head.sha, box });
 }
 
-if (updated !== blocked && process.argv.includes("--apply")) {
+if (candidates.length && process.argv.includes("--apply")) {
+	// Recheck the PR heads and opt-outs before requesting destructive retries.
+	const current = openPRs();
+	let updated = blocked;
+	for (const { number, ref, sha, box } of candidates) {
+		if (
+			current.some(
+				(pr) =>
+					pr.number === number && pr.head.ref === ref && pr.head.sha === sha,
+			)
+		)
+			updated = updated.replace(box, () => box.replace("[ ]", "[x]"));
+	}
+	if (updated === blocked) process.exit(0);
+
 	const path = `issues/${dashboard.number}`;
 	if (api(path).body !== dashboard.body)
 		throw new Error("Dashboard changed during the scan");
