@@ -18,45 +18,32 @@ const resultTemplate = dialog.querySelector<HTMLTemplateElement>(
 const statusTemplate = dialog.querySelector<HTMLTemplateElement>(
 	"#search-status-template",
 )!;
-let loading:
-	| Promise<{
-			entries: SearchEntry[];
-			index: import("fuse.js").default<SearchEntry>;
-	  }>
-	| undefined;
 
-function loadSearch() {
-	if (loading) return loading;
-	loading = Promise.all([
+async function loadSearch() {
+	const [{ default: Fuse }, response] = await Promise.all([
 		import("fuse.js"),
-		fetch("/search.json").then((response) => {
-			if (!response.ok) throw new Error("Search index unavailable");
-			return response.json() as Promise<SearchEntry[]>;
-		}),
-	])
-		.then(([{ default: Fuse }, entries]) => ({
-			entries,
-			index: new Fuse(entries, {
-				keys: [
-					{ name: "title", weight: 0.8 },
-					{ name: "description", weight: 0.3 },
-					{ name: "fullTags", weight: 0.2 },
-					{ name: "raw", weight: 0.3 },
-					{ name: "pageType", weight: 0.1 },
-				],
-				ignoreDiacritics: true,
-				includeScore: true,
-				useExtendedSearch: true,
-				threshold: 0.5,
-				findAllMatches: true,
-			}),
-		}))
-		.catch((error) => {
-			loading = undefined;
-			throw error;
-		});
-	return loading;
+		fetch("/search.json"),
+	]);
+	if (!response.ok) throw new Error("Search index unavailable");
+	const entries = (await response.json()) as SearchEntry[];
+	const index = new Fuse(entries, {
+		keys: [
+			{ name: "title", weight: 0.8 },
+			{ name: "description", weight: 0.3 },
+			{ name: "fullTags", weight: 0.2 },
+			{ name: "raw", weight: 0.3 },
+			{ name: "pageType", weight: 0.1 },
+		],
+		ignoreDiacritics: true,
+		includeScore: true,
+		useExtendedSearch: true,
+		threshold: 0.5,
+		findAllMatches: true,
+	});
+	return { entries, index };
 }
+
+let search: Awaited<ReturnType<typeof loadSearch>> | undefined;
 
 function showStatus(message: string, query = "") {
 	const status = statusTemplate.content.firstElementChild!.cloneNode(
@@ -75,17 +62,22 @@ function selectResult(link: HTMLAnchorElement) {
 }
 
 async function renderResults() {
-	let search: Awaited<ReturnType<typeof loadSearch>>;
-	try {
-		search = await loadSearch();
-	} catch {
-		results.removeAttribute("aria-busy");
-		showStatus(
-			"La recherche est indisponible. Réessayez ou consultez la page Blog.",
-		);
-		return;
+	if (!search) {
+		// The pending load will render the latest query, even if it changes.
+		if (results.hasAttribute("aria-busy")) return;
+		results.setAttribute("aria-busy", "true");
+		showStatus("Chargement…");
+		try {
+			search = await loadSearch();
+		} catch {
+			showStatus(
+				"La recherche est indisponible. Réessayez ou consultez la page Blog.",
+			);
+			return;
+		} finally {
+			results.removeAttribute("aria-busy");
+		}
 	}
-	results.removeAttribute("aria-busy");
 	const { entries, index } = search;
 	const query = input.value.trim();
 	const matches = query
@@ -105,7 +97,7 @@ async function renderResults() {
 		return;
 	}
 	const groups = new Map<string, HTMLElement>();
-	for (const [resultIndex, entry] of matches.entries()) {
+	for (const entry of matches) {
 		let group = groups.get(entry.pageType);
 		if (!group) {
 			group = groupTemplate.content.firstElementChild!.cloneNode(
@@ -120,7 +112,6 @@ async function renderResults() {
 		) as HTMLAnchorElement;
 		link.href = entry.url;
 		link.textContent = entry.title;
-		link.id = `search-result-${resultIndex}`;
 		group.append(link);
 	}
 	selectResult(results.querySelector<HTMLAnchorElement>("a")!);
@@ -128,10 +119,6 @@ async function renderResults() {
 
 function openSearch() {
 	if (dialog.open) return;
-	if (!loading) {
-		results.setAttribute("aria-busy", "true");
-		showStatus("Chargement…");
-	}
 	dialog.showModal();
 	input.focus();
 	void renderResults();
@@ -163,50 +150,40 @@ results.addEventListener("pointermove", (event) => {
 results.addEventListener("focusin", (event) => {
 	if (event.target instanceof HTMLAnchorElement) selectResult(event.target);
 });
+
+function isBackdrop(event: MouseEvent) {
+	if (event.target !== dialog) return false;
+	const box = dialog.getBoundingClientRect();
+	return (
+		event.clientX < box.left ||
+		event.clientX > box.right ||
+		event.clientY < box.top ||
+		event.clientY > box.bottom
+	);
+}
+
 let pressedBackdrop = false;
 dialog.addEventListener("pointerdown", (event) => {
-	const box = dialog.getBoundingClientRect();
-	pressedBackdrop =
-		event.target === dialog &&
-		(event.clientX < box.left ||
-			event.clientX > box.right ||
-			event.clientY < box.top ||
-			event.clientY > box.bottom);
+	pressedBackdrop = isBackdrop(event);
 });
 dialog.addEventListener("click", (event) => {
-	if (pressedBackdrop && event.target === dialog) {
-		const box = dialog.getBoundingClientRect();
-		if (
-			event.clientX < box.left ||
-			event.clientX > box.right ||
-			event.clientY < box.top ||
-			event.clientY > box.bottom
-		)
-			dialog.close();
-	}
+	if (pressedBackdrop && isBackdrop(event)) dialog.close();
 	pressedBackdrop = false;
 });
 document.addEventListener("keydown", (event) => {
 	if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
 		event.preventDefault();
 		if (dialog.open) dialog.close();
-		else void openSearch();
+		else openSearch();
 	}
 	if (!dialog.open || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
 	const links = [...results.querySelectorAll<HTMLAnchorElement>("a")];
 	if (!links.length) return;
 	event.preventDefault();
-	const active = links.indexOf(
-		results.querySelector<HTMLAnchorElement>('[data-selected="true"]')!,
-	);
-	const next =
-		active < 0
-			? event.key === "ArrowDown"
-				? 0
-				: links.length - 1
-			: (active + (event.key === "ArrowDown" ? 1 : -1) + links.length) %
-				links.length;
-	const selected = links[next]!;
+	const active = links.findIndex((link) => link.dataset.selected === "true");
+	const down = event.key === "ArrowDown";
+	const next = down ? active + 1 : (active <= 0 ? links.length : active) - 1;
+	const selected = links[next % links.length]!;
 	selectResult(selected);
 	selected.scrollIntoView({ block: "nearest" });
 	selected.focus({ preventScroll: true });
