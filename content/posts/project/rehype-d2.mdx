@@ -44,11 +44,11 @@ S3 < Data
 Compute Nodes > Analytics
 ```
 
-Ce texte est simple a lire et est beaucoup plus simple a sauvegarder dans git ou a modifier.\
-En comparaison, un export excalidraw est un fichier json qui contient les positions et propriétés de chaque élément. Quasiment impossible a modifier manuellement.
+Ce texte est simple à lire et est beaucoup plus simple à sauvegarder dans Git ou à modifier.\
+En comparaison, un export excalidraw est un fichier JSON qui contient les positions et propriétés de chaque élément. Quasiment impossible à modifier manuellement.
 
-Le soucis avec eraser.io est que c'est un outil payant... et qu'en version gratuite la customisation ou partage des schémas est limitée.\
-Un autre soucis _(qu'on avait aussi avec excalidraw)_ est qu'a chaque modification il faut aller sur le site pour re-générer un schéma.
+Le souci avec eraser.io est que c'est un outil payant... et qu'en version gratuite la personnalisation et le partage des schémas sont limités.\
+Un autre souci _(qu'on avait aussi avec excalidraw)_ est qu'à chaque modification, il faut aller sur le site pour régénérer un schéma.
 
 Du coup j'ai cherché un autre outil qui pourrait répondre à tous ces problèmes.
 
@@ -57,19 +57,19 @@ Du coup j'ai cherché un autre outil qui pourrait répondre à tous ces problèm
 <UrlPreview url="https://d2lang.com/"/>
 
 D2 est un outil de création de diagrammes comparable à mermaid, graphviz, plantuml, etc. [comparaison](https://text-to-diagram.com/)\
-Avec un sytaxe plus simple, mais avec des fonctionnalités avancées.
+Avec une syntaxe plus simple, mais avec des fonctionnalités avancées.
 
-Un point intéressant de D2 est l'utilisation de classes pour styliser des elements. Et la possibilité d'importer des fichiers pour les ré-utiliser.
+Un point intéressant de D2 est l'utilisation de classes pour styliser des éléments. Et la possibilité d'importer des fichiers pour les réutiliser.
 
 # Pourquoi il faut un plugin?
 
-Il existe déjà un plugin pour remark [remark-d2](https://github.com/mech-a/remark-d2), mais il n'est pas à jour depuis 2 ans et manque des fonctionnalités tel que les imports et la gestion d'un theme clair/sombre.
+Il existe déjà un plugin pour remark [remark-d2](https://github.com/mech-a/remark-d2), mais il n'est pas à jour depuis 2 ans et il lui manque des fonctionnalités telles que les imports et la gestion d'un thème clair/sombre.
 
 Du coup j'ai créé mon propre plugin.
 
 <br/>
 <small>
-Note: Entre temps un autre plugin [rehype-d2](https://github.com/stereobooster/beoe/tree/main/packages/rehype-d2) a été créé, cependant il ne supporte pas l'utilisation d'imports différents selon le theme et le format de sorti ne me convient pas
+Note: Entre-temps, un autre plugin [rehype-d2](https://github.com/stereobooster/beoe/tree/main/packages/rehype-d2) a été créé, cependant il ne supporte pas l'utilisation d'imports différents selon le thème et le format de sortie ne me convient pas.
 </small>
 
 # Comment ça marche?
@@ -105,7 +105,7 @@ export default makeSource({
 });
 ```
 
-`@terrastruct/d2` utilises des imports dynamiques de wasm et js, ce qui pose soucis avec `contentlayer` [issue](https://github.com/timlrx/contentlayer2/issues/70). 
+`@terrastruct/d2` utilise des imports dynamiques de wasm et js, ce qui pose problème avec `contentlayer` [issue](https://github.com/timlrx/contentlayer2/issues/70).
 Pour éviter cela il faut modifier les options esbuild du plugin:
 
 ```js title="next.config.ts"
@@ -160,7 +160,7 @@ ce qui donne:
 @include "raw:../../../public/blog/d2/computer.d2"
 ```
 
-Magie! 🤯
+Magie ! 🤯
 
 
 Un petit dernier parce que c'est cool:
@@ -169,11 +169,11 @@ Un petit dernier parce que c'est cool:
 @include "raw:../../../public/blog/d2/eraser.d2"
 ```
 
-Ça vous dit quelque chose ? En utilisant du style on peut se rapprocher du style de eraser.io.
+Ça vous dit quelque chose ? En utilisant du style on peut se rapprocher du style d'eraser.io.
 
 Il reste quelques issues à corriger pour devenir un outil parfait, mais c'est un très bon début.
-- Theme global non appliqué [#2472](https://github.com/terrastruct/d2/issues/2472)
-- Taille des élements de grid incorrect [#2471](https://github.com/terrastruct/d2/issues/2471)
+- Thème global non appliqué [#2472](https://github.com/terrastruct/d2/issues/2472)
+- Taille des éléments de la grille incorrecte [#2471](https://github.com/terrastruct/d2/issues/2471)
 - Améliorations des options de styles pour le label [#2446](https://github.com/terrastruct/d2/issues/2446)
 - Soucis d'intégration avec contentlayer [#70](https://github.com/timlrx/contentlayer2/issues/70)
 

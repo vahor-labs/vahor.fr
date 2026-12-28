@@ -1,18 +1,18 @@
 ---
 title: Charts
-description: Site pour transformer un json en un beau graphique.
+description: Site pour transformer un fichier JSON en un beau graphique.
 datePublished: 2024-09-06
 ---
 
 <UrlPreview url="https://charts.vahor.fr/"/>
 <UrlPreview url="https://github.com/Vahor/charts.vahor.fr"/>
 
-Projet très simple qui m'a pris ~5 heures. Le code n'a rien de compliqué l'objectif n'était pas de faire quelque chose de propre.\
-C'est un outil où on jette un json et on obtient un graphique, on ne veut pas faire de transformations.
+Projet très simple qui m'a pris ~5 heures. Le code n'a rien de compliqué. L'objectif n'était pas de faire quelque chose de propre.\
+C'est un outil où on jette un fichier JSON et on obtient un graphique, on ne veut pas faire de transformations.
 
 
-L'objectif était simple, j'avais des données dans un google sheet et je voulais faire un beau graph.\
-Mais le résultat donné par google était un peu moche, peut être qu'il existe des themes ou des options pour faire mieux, mais je n'en ai pas trouvé et pas envie d'en apprendre.
+L'objectif était simple, j'avais des données dans une feuille Google Sheets et je voulais faire un beau graphique.\
+Mais le résultat donné par Google était un peu moche. Peut-être qu'il existe des thèmes ou des options pour faire mieux, mais je n'en ai pas trouvé et je n'avais pas envie de chercher davantage.
 
 ![Graphique donné par google](../../../src/assets/projects/charts.vahor.fr/google-sheet-chart.png)
 
@@ -24,7 +24,7 @@ Si on regarde le style de base donné par [shadcn](https://ui.shadcn.com/charts)
 
 ---
 
-Le poc a pris même pas 5min: création du projet avec nextjs, installer recharts et les styles avec shadcn, coller la donnée et voilà, tout est prêt.
+Le POC n'a même pas pris 5 min. J'ai créé le projet avec Next.js, installé Recharts et les styles de shadcn, collé les données et voilà, tout est prêt.
 
 ![Résulat avec shadcn](../../../src/assets/projects/charts.vahor.fr/shadcn-chart.png)
 
@@ -43,23 +43,23 @@ Donc je commence à lister tous les cas possibles:
 - Afficher/Cacher la grille
 - Afficher/Cacher la légende
 - Modifier les min/max des axes
-- Séléctionner la donnée
+- Sélectionner la donnée
 - Modifier les couleurs
 
 
 Ne regardons pas le design, on se concentre sur le graphique on est là pour ça:
 
-<Video src="../../../../public/projects/charts.vahor.fr/demo.mp4" title="Fonctionnement de chart.vahor.fr"  controls />
+<Video src="../../../../public/projects/charts.vahor.fr/demo.mp4" title="Fonctionnement de charts.vahor.fr"  controls />
 
 Fonctionnalités:
 
-1. On peut selectionner un type de graphique / choisir quoi afficher
-2. On peut customiser la donnée à l'aide d'un éditeur typé (autocompletion sur la donnée, indication d'erreurs) avec une prévisualisation sous forme de tableau.
+1. On peut sélectionner un type de graphique / choisir quoi afficher
+2. On peut customiser la donnée à l'aide d'un éditeur typé (autocomplétion sur la donnée, indication d'erreurs) avec une prévisualisation sous forme de tableau.
 3. On peut modifier les couleurs
 
 
-Comme dit, on peut importer des données json ou csv simplement en dropant le fichier n'importe où sur la page, et une fois le graphique prêt on peut l'exporter au format png avec un simple `CTRL+C` ou en appuyant sur le bouton `Export image`.
+Comme dit, on peut importer des données JSON ou CSV simplement en déposant le fichier n'importe où sur la page, et une fois le graphique prêt on peut l'exporter au format PNG avec un simple `CTRL+C` ou en appuyant sur le bouton `Export image`.
 
 <Video src="../../../../public/projects/charts.vahor.fr/demo-export.mp4" title="Importer et Exporter le graphique"  controls />
 
-On peut remarquer qu'à l'import, seul les colonnes de type `nombre` sont créées, les autres sont présentes si nécessaires mais ne sont pas affichées initialement.
+On peut remarquer qu'à l'import, seules les colonnes de type `nombre` sont créées, les autres sont présentes si nécessaire mais ne sont pas affichées initialement.
