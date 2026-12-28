@@ -26,7 +26,7 @@ const statuses = [
 		label: "Terminés",
 		count: posts.length - unfinished.size,
 	},
-	{ value: "unfinished", label: "En cours", count: unfinished.size },
+	{ value: "unfinished", label: "Inachevés", count: unfinished.size },
 ];
 const date = (value: string) =>
 	new Intl.DateTimeFormat("fr-FR", {
@@ -64,7 +64,7 @@ const date = (value: string) =>
 			</h1>
 			{unfinished.size > 0 && unfinished.size < posts.length && (
 				<fieldset class="flex min-w-0 flex-auto flex-wrap rounded-xl bg-accent p-1 sm:flex-none">
-					<legend class="sr-only">Filtrer les articles par état de rédaction</legend>
+					<legend class="sr-only">Filtrer par statut</legend>
 					{statuses.map(({ value, label, count }) => (
 						<label class="relative flex min-h-9 flex-auto cursor-pointer items-center justify-center gap-1 rounded-lg px-1 text-xs font-medium whitespace-nowrap hover:text-accent-foreground has-checked:bg-background has-checked:text-accent-foreground has-checked:shadow-sm has-focus-visible:outline-2 sm:gap-2 sm:px-3 sm:text-sm">
 							<input
@@ -92,12 +92,12 @@ const date = (value: string) =>
 									href={post.url}
 									class="hover:text-black dark:hover:text-white"
 								>
-									<h2 class="my-0">
-										{post.title}
+									<h2 class="my-0 flex flex-wrap items-center gap-x-2 gap-y-1">
+										<span>{post.title}</span>
 										{unfinished.has(post.id) && (
-											<span class="ml-2 inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2 py-0.5 align-middle font-medium text-amber-800 text-xs whitespace-nowrap dark:text-amber-300">
+											<span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-500/10 px-2 py-0.5 font-medium text-amber-800 text-xs whitespace-nowrap dark:text-amber-300">
 												<span class="size-1.5 rounded-full bg-amber-500"></span>
-												En cours
+												Inachevé
 											</span>
 										)}
 									</h2>
