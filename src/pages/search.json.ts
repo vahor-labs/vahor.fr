@@ -11,14 +11,22 @@ import { getPosts } from "../lib/posts";
 export const GET: APIRoute = async () => {
 	const posts = await getPosts();
 	const entries = posts.map(
-		({ title, description, fullTags, pageType, datePublished, url, body }) => ({
+		({
 			title,
 			description,
 			fullTags,
 			pageType,
 			datePublished,
 			url,
-			raw: body.raw,
+			entry,
+		}) => ({
+			title,
+			description,
+			fullTags,
+			pageType,
+			datePublished,
+			url,
+			raw: entry.body ?? "",
 		}),
 	);
 	const contacts = [

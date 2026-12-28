@@ -1,10 +1,10 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { tagLabel } from "../../lib/labels";
-import { getPosts, getTags } from "../../lib/posts";
+import { formatPostDate, getPosts, getTags } from "../../lib/posts";
 export async function getStaticPaths() {
 	const posts = await getPosts();
-	const allTags = await getTags(posts);
+	const allTags = getTags(posts);
 	return allTags.map((tag) => ({
 		params: { tag },
 		props: {
@@ -17,25 +17,16 @@ export async function getStaticPaths() {
 	}));
 }
 const { tag, posts, allTags } = Astro.props;
-const unfinished = new Set(
-	posts.filter((post) => post.body.raw.includes("<Wip")).map((post) => post.id),
-);
+const unfinished = posts.filter((post) => post.unfinished).length;
 const statuses = [
 	{ value: "all", label: "Tous", count: posts.length },
 	{
 		value: "complete",
 		label: "Terminés",
-		count: posts.length - unfinished.size,
+		count: posts.length - unfinished,
 	},
-	{ value: "unfinished", label: "Inachevés", count: unfinished.size },
+	{ value: "unfinished", label: "Inachevés", count: unfinished },
 ];
-const date = (value: string) =>
-	new Intl.DateTimeFormat("fr-FR", {
-		day: "numeric",
-		month: "long",
-		year: "numeric",
-		timeZone: "UTC",
-	}).format(new Date(value));
 ---
 
 <Layout title={tag === "all" ? "Tous les articles" : `Articles · ${tag}`}>
@@ -83,7 +74,7 @@ const date = (value: string) =>
 			<ul class="w-full">
 				{posts.map((post) => (
 					<li
-						data-unfinished={unfinished.has(post.id) || undefined}
+						data-unfinished={post.unfinished || undefined}
 						class="list-none border-b py-4 last:border-none"
 					>
 						<div class="flex flex-col justify-between gap-2 sm:flex-row">
@@ -94,7 +85,7 @@ const date = (value: string) =>
 								>
 									<h2 class="my-0 flex flex-wrap items-center gap-x-2 gap-y-1">
 										<span>{post.title}</span>
-										{unfinished.has(post.id) && (
+										{post.unfinished && (
 											<span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-500/10 px-2 py-0.5 font-medium text-amber-800 text-xs whitespace-nowrap dark:text-amber-300">
 												<span class="size-1.5 rounded-full bg-amber-500"></span>
 												Inachevé
@@ -106,7 +97,7 @@ const date = (value: string) =>
 							</div>
 							<div class="flex flex-wrap items-baseline gap-x-3 text-muted-foreground text-sm sm:block sm:shrink-0 sm:text-right">
 								<time datetime={post.datePublished}>
-									{date(post.datePublished)}
+									{formatPostDate(post.datePublished)}
 								</time>
 								<p class="text-xs">{post.timeToRead} min de lecture</p>
 							</div>
