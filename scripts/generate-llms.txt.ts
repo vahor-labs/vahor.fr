@@ -41,7 +41,7 @@ export function generateLlms(posts: Post[]) {
 			if (path === LLMS_TXT_FILENAME) {
 				return "/llms.txt";
 			}
-			const post = posts.find((post) => post.entry.filePath === path);
+			const post = posts.find((post) => post.filePath === path);
 			return post ? `${post.url}.md` : null;
 		},
 		formatFrontmatter: (frontmatter) => ({
@@ -63,7 +63,7 @@ export function generateLlms(posts: Post[]) {
 			},
 		],
 		content: posts.map((doc) => ({
-			path: doc.entry.filePath!,
+			path: doc.filePath,
 		})),
 		remarkPlugins: [fixRelativeLinks],
 	} satisfies PluginOptions;
