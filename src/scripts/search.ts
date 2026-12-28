@@ -1,6 +1,11 @@
 import { tagLabel } from "../lib/labels";
 import type { SearchEntry } from "../lib/search";
 
+const modifier = document.querySelector("[data-search-modifier]");
+if (modifier && /Mac|iPhone|iPad|iPod/.test(navigator.platform)) {
+	modifier.textContent = "⌘";
+}
+
 const dialog = document.querySelector<HTMLDialogElement>("#search-dialog")!;
 const input = document.querySelector<HTMLInputElement>("#search-query")!;
 const results = document.querySelector<HTMLElement>("#search-results")!;
