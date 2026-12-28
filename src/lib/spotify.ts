@@ -70,6 +70,17 @@ async function getSpotifyAccessToken(refresh = false) {
 	return access_token;
 }
 
+// The card renders at 64 CSS pixels. Prefer an exact match or the next larger cover.
+function coverUrl(images: { url: string; width?: number | null }[]) {
+	const sized = images
+		.filter((image) => image.width)
+		.sort((a, b) => a.width! - b.width!);
+	return (
+		(sized.find((image) => image.width! >= 64) ?? sized.at(-1) ?? images[0])
+			?.url ?? "/icons/spotify.png"
+	);
+}
+
 const apiSchema = z.object({
 	items: z.array(
 		z.object({
@@ -78,7 +89,9 @@ const apiSchema = z.object({
 			artists: z.array(z.object({ name: z.string() })),
 			album: z.object({
 				name: z.string(),
-				images: z.array(z.object({ url: z.url() })),
+				images: z.array(
+					z.object({ url: z.url(), width: z.number().nullish() }),
+				),
 			}),
 		}),
 	),
@@ -105,7 +118,7 @@ export async function getSpotifyTopTrack() {
 					name: track.name,
 					artists: track.artists.map((artist) => artist.name).join(", "),
 					album: track.album.name,
-					image: track.album.images[0]?.url ?? "/icons/spotify.png",
+					image: coverUrl(track.album.images),
 					url: `${track.external_urls.spotify}?ref=vahor.fr`,
 				}
 			: null;

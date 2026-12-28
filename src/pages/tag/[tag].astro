@@ -1,5 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import { tagLabel } from "../../lib/labels";
 import { getPosts, getTags } from "../../lib/posts";
 export async function getStaticPaths() {
 	const posts = await getPosts();
@@ -37,7 +38,7 @@ const date = (value: string) =>
 	}).format(new Date(value));
 ---
 
-<Layout>
+<Layout title={tag === "all" ? "Tous les articles" : `Articles · ${tag}`}>
 	<div class="container relative grid gap-4 pb-8 md:grid-cols-4 md:pb-16">
 		<nav
 			class="top-0 col-span-4 flex min-w-0 gap-2 overflow-x-auto md:sticky md:col-span-1 md:h-max md:flex-col md:overflow-visible"
@@ -53,33 +54,32 @@ const date = (value: string) =>
 						item === tag && "pointer-events-none bg-accent font-semibold",
 					]}
 				>
-					{item}
+					{tagLabel(item)}
 				</a>
 			))}
 		</nav>
 		<hr class="col-span-4 md:hidden" />
 		<main class="col-span-4 flex flex-wrap content-start items-center justify-between gap-4 px-4 md:col-span-3 md:px-0 [&>h1]:mb-0">
 			<h1 class="font-semibold text-3xl text-black capitalize dark:text-white">
-				{tag}
+				{tagLabel(tag)}
 			</h1>
-			{unfinished.size > 0 && unfinished.size < posts.length && (
-				<fieldset class="flex min-w-0 flex-auto flex-wrap rounded-xl bg-accent p-1 sm:flex-none">
-					<legend class="sr-only">Filtrer par statut</legend>
-					{statuses.map(({ value, label, count }) => (
-						<label class="relative flex min-h-9 flex-auto cursor-pointer items-center justify-center gap-1 rounded-lg px-1 text-xs font-medium whitespace-nowrap hover:text-accent-foreground has-checked:bg-background has-checked:text-accent-foreground has-checked:shadow-sm has-focus-visible:outline-2 sm:gap-2 sm:px-3 sm:text-sm">
-							<input
-								type="radio"
-								name="status"
-								value={value}
-								checked={value === "all"}
-								class="sr-only outline-hidden"
-							/>
-							{label}
-							<span class="text-xs tabular-nums text-foreground/75">{count}</span>
-						</label>
-					))}
-				</fieldset>
-			)}
+			<fieldset class="flex min-w-0 flex-auto flex-wrap rounded-xl bg-accent p-1 sm:flex-none">
+				<legend class="sr-only">Filtrer par statut</legend>
+				{statuses.map(({ value, label, count }) => (
+					<label class="relative flex min-h-9 flex-auto cursor-pointer items-center justify-center gap-1 rounded-lg px-1 text-xs font-medium whitespace-nowrap has-disabled:cursor-not-allowed has-disabled:opacity-50 has-enabled:hover:text-accent-foreground has-checked:bg-background has-checked:text-accent-foreground has-checked:shadow-sm has-focus-visible:outline-2 sm:gap-2 sm:px-3 sm:text-sm">
+						<input
+							type="radio"
+							name="status"
+							value={value}
+							checked={value === "all"}
+							disabled={count === 0}
+							class="sr-only outline-hidden"
+						/>
+						{label}
+						<span class="text-xs tabular-nums text-foreground/75">{count}</span>
+					</label>
+				))}
+			</fieldset>
 			<ul class="w-full">
 				{posts.map((post) => (
 					<li
