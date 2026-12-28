@@ -1,5 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import { tagLabel } from "../../lib/labels";
 import { getPosts, getTags } from "../../lib/posts";
 export async function getStaticPaths() {
 	const posts = await getPosts();
@@ -53,14 +54,14 @@ const date = (value: string) =>
 						item === tag && "pointer-events-none bg-accent font-semibold",
 					]}
 				>
-					{item}
+					{tagLabel(item)}
 				</a>
 			))}
 		</nav>
 		<hr class="col-span-4 md:hidden" />
 		<main class="col-span-4 flex flex-wrap content-start items-center justify-between gap-4 px-4 md:col-span-3 md:px-0 [&>h1]:mb-0">
 			<h1 class="font-semibold text-3xl text-black capitalize dark:text-white">
-				{tag}
+				{tagLabel(tag)}
 			</h1>
 			{unfinished.size > 0 && unfinished.size < posts.length && (
 				<fieldset class="flex min-w-0 flex-auto flex-wrap rounded-xl bg-accent p-1 sm:flex-none">

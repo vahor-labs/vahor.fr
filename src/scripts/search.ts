@@ -1,3 +1,4 @@
+import { tagLabel } from "../lib/labels";
 import type { SearchEntry } from "../lib/search";
 
 const modifier = document.querySelector("[data-search-modifier]");
@@ -110,7 +111,7 @@ async function renderResults() {
 			group = groupTemplate.content.firstElementChild!.cloneNode(
 				true,
 			) as HTMLElement;
-			group.querySelector("h3")!.textContent = entry.pageType;
+			group.querySelector("h3")!.textContent = tagLabel(entry.pageType);
 			groups.set(entry.pageType, group);
 			results.append(group);
 		}
