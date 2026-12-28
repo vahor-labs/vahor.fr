@@ -7,7 +7,6 @@ code[data-line-numbers] > [data-line]::before {
 	counter-increment: line;
 	content: counter(line);
 
-	/* Other styling */
 	display: inline-block;
 	width: 1rem;
 	margin-right: 1rem;
@@ -50,11 +49,6 @@ code mark {
 code [data-chars-id] {
 	border-bottom-width: 2px;
 	padding: 0.25rem;
-	--tw-shadow: 0 0 #0000;
-	--tw-shadow-colored: 0 0 #0000;
-	box-shadow:
-		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
-		var(--tw-shadow);
 	font-weight: 700;
 }
 mark[data-chars-id="r"] {
@@ -87,29 +81,6 @@ code span[data-highlighted-line] {
 	background-color: #272738;
 }
 
-figure figcaption + pre {
-	margin-top: 0;
-	border-top-left-radius: 0 !important;
-	border-top-right-radius: 0 !important;
-}
-
-/*Code title*/
-figure:has(pre) figcaption {
-	background-color: hsl(var(--accent));
-	border: 1px solid hsl(var(--border));
-	border-bottom: none;
-	border-top-left-radius: var(--radius);
-	border-top-right-radius: var(--radius);
-	padding: 0.5rem 1rem;
-	font-family: var(--font-mono);
-	margin-top: 1rem;
-	font-size: 0.9rem;
-}
-
-figure pre {
-	margin-top: 1rem;
-}
-
 /* Theme */
 code[data-theme*=" "],
 code[data-theme*=" "] span,
@@ -119,7 +90,6 @@ pre[data-theme*=" "] {
 
 code .diff.remove {
 	opacity: 0.7;
-	background-color: rgba(244, 63, 94, 0.16);
 }
 code .diff.remove::before {
 	color: rgb(203, 118, 118);
@@ -140,7 +110,6 @@ code .diff.add::before {
 	pre[data-theme*=" "] {
 		color: var(--shiki-dark);
 		background-color: var(--shiki-dark-bg);
-		/* Optional, if you also want font styles */
 		text-decoration: var(--shiki-dark-text-decoration);
 	}
 }
@@ -160,9 +129,7 @@ pre.has-focused:hover span[data-line]:not(.focused) {
 
 /* Error or warning */
 
-code .diff.remove {
-	background-color: rgba(244, 63, 94, 0.16);
-}
+code .diff.remove,
 code .highlighted.error {
 	background-color: rgba(244, 63, 94, 0.16);
 }
