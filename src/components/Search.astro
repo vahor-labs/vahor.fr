@@ -5,7 +5,7 @@ import Icon from "./Icon.astro";
 <dialog
 	id="search-dialog"
 	aria-labelledby="search-title"
-	class="fixed top-1/4 left-1/2 m-0 w-full max-w-[640px] overflow-hidden rounded-lg border bg-popover p-0 text-popover-foreground shadow-lg sm:top-1/2"
+	class="fixed top-1/2 left-1/2 m-0 w-full max-w-[640px] overflow-hidden rounded-lg border bg-popover p-0 text-popover-foreground shadow-lg"
 >
 	<h2 id="search-title" class="sr-only">
 		Chercher une page
@@ -33,7 +33,7 @@ import Icon from "./Icon.astro";
 	<div
 		id="search-results"
 		aria-live="polite"
-		class="max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto aria-busy:min-h-[300px]"
+		class="max-h-[min(300px,calc(100dvh-6rem))] scroll-py-1 overflow-x-hidden overflow-y-auto aria-busy:min-h-[min(300px,calc(100dvh-6rem))]"
 	></div>
 	<template id="search-group-template">
 		<section class="overflow-hidden px-2 py-1 text-foreground">

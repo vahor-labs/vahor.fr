@@ -30,7 +30,7 @@ const date = (value: string) =>
 <Layout>
 	<div class="container relative grid gap-4 pb-8 md:grid-cols-4 md:pb-16">
 		<nav
-			class="top-0 col-span-4 flex max-h-64 flex-col gap-2 overflow-y-auto md:sticky md:col-span-1 md:h-max md:max-h-none"
+			class="top-0 col-span-4 flex min-w-0 gap-2 overflow-x-auto md:sticky md:col-span-1 md:h-max md:flex-col md:overflow-visible"
 			aria-label="Tags"
 		>
 			{allTags.map((item) => (
@@ -39,8 +39,8 @@ const date = (value: string) =>
 					aria-current={item === tag ? "page" : undefined}
 					aria-disabled={item === tag ? "true" : undefined}
 					class:list={[
-						"inline-flex h-10 w-full items-center justify-start rounded-md px-4 py-2 text-sm font-medium capitalize hover:bg-accent md:w-max",
-						item === tag && "pointer-events-none opacity-50",
+						"inline-flex h-10 shrink-0 items-center justify-start rounded-md px-4 py-2 text-sm font-medium capitalize hover:bg-accent md:w-max",
+						item === tag && "pointer-events-none bg-accent font-semibold",
 					]}
 				>
 					{item}
@@ -67,7 +67,7 @@ const date = (value: string) =>
 			<ul class="mt-8 flex flex-col">
 				{posts.map((post) => (
 					<li class="list-none border-b px-0 py-4 first:pt-0 last:border-none">
-						<div class="flex justify-between gap-2">
+						<div class="flex flex-col justify-between gap-2 sm:flex-row">
 							<div>
 								<a
 									href={post.url}
@@ -81,7 +81,7 @@ const date = (value: string) =>
 								</a>
 								<p class="text-muted-foreground text-sm">{post.description}</p>
 							</div>
-							<div class="text-right text-muted-foreground text-sm">
+							<div class="flex flex-wrap items-baseline gap-x-3 text-muted-foreground text-sm sm:block sm:shrink-0 sm:text-right">
 								<time datetime={post.datePublished}>
 									{date(post.datePublished)}
 								</time>
@@ -97,3 +97,11 @@ const date = (value: string) =>
 		</main>
 	</div>
 </Layout>
+
+<script>
+	const filters = document.querySelector<HTMLElement>('nav[aria-label="Tags"]');
+	const active = filters?.querySelector<HTMLElement>("[aria-current]");
+	if (filters && active && filters.scrollWidth > filters.clientWidth) {
+		filters.scrollLeft = active.offsetLeft - filters.clientWidth / 2 + active.offsetWidth / 2;
+	}
+</script>
