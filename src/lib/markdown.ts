@@ -7,7 +7,6 @@ import {
 	transformerNotationFocus,
 	transformerRenderWhitespace,
 } from "@shikijs/transformers";
-import { transformerTwoslash } from "@shikijs/twoslash";
 import rehypeD2 from "@vahor/rehype-d2";
 import type { Element } from "hast";
 import rehypePrettyCode from "rehype-pretty-code";
@@ -71,7 +70,6 @@ const highlightPlugin = () =>
 			transformerNotationDiff(),
 			transformerNotationErrorLevel(),
 			transformerNotationFocus(),
-			transformerTwoslash({ explicitTrigger: true }),
 		],
 	});
 
