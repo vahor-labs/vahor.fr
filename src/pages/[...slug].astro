@@ -8,7 +8,6 @@ import { articlePage } from "../lib/jsonld";
 import { tagLabel } from "../lib/labels";
 import { formatPostDate, getModifiedDate, getPosts } from "../lib/posts";
 import "../styles/code.css";
-import "@shikijs/twoslash/style-rich.css";
 export async function getStaticPaths() {
 	return (await getPosts()).map((post) => ({
 		params: { slug: post.url.slice(1) },
